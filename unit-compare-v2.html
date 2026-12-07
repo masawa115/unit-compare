@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="indigo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>実質単価＆損益分岐 即断ツール</title>
+  <style>
+    /* =========================
+       1. Indigo（ボタン輪郭くっきり・ソフトモダン）
+       ========================= */
+    :root,
+    [data-theme="indigo"] {
+      --bg-grad: linear-gradient(160deg, #e2e8f2 0%, #d5deec 100%);
+      --surface: rgba(255, 255, 255, 0.93);
+      --surface-solid: #ffffff;
+      --slot-bg: #eef2f8;
+      --select-bg: #eef2f8;
+      --text: #161d2c;
+      --muted: #58657d;
+      --border: rgba(255, 255, 255, 0.95);
+      --line: #dce3ef;
+
+      --accent: #4338ca;
+      --accent-grad: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      --accent-ring: rgba(67, 56, 202, 0.18);
+      --accent-shadow: 0 5px 12px -3px rgba(67, 56, 202, 0.36);
+
+      --win: #0f766e;
+      --win-grad: linear-gradient(135deg, #ecfdf5 0%, #e0f7f4 100%);
+      --win-border: #5eead4;
+      --win-card-border: #14b8a6;
+      --win-badge: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      --win-shadow: 0 10px 22px -8px rgba(13, 148, 136, 0.22);
+
+      --tie-grad: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      --tie-border: #fcd34d;
+      --tie-text: #92400e;
+
+      --keypad-bg: #cbd5e4;
+      --key-bg: linear-gradient(180deg, #ffffff 0%, #f4f7fc 100%);
+      --key-fn-bg: linear-gradient(180deg, #e7edf6 0%, #dce4f0 100%);
+      --key-active-bg: #dbe4f3;
+      --key-border: #b8c4d8;
+      --key-shadow:
+        0 3px 0 #b2bfd4,
+        0 5px 10px rgba(22, 29, 44, 0.12);
+      --card-shadow:
+        0 8px 20px -6px rgba(22, 29, 44, 0.1),
+        0 2px 5px -1px rgba(22, 29, 44, 0.05);
+    }
+
+    /* =========================
+       2. Dark（ダークモード・スレートグラス）
+       ========================= */
+    [data-theme="dark"] {
+      --bg-grad: linear-gradient(160deg, #0d111a 0%, #151c2c 100%);
+      --surface: rgba(28, 36, 54, 0.9);
+      --surface-solid: #1e273b;
+      --slot-bg: #131927;
+      --select-bg: #161d2d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --line: rgba(255, 255, 255, 0.09);
+
+      --accent: #818cf8;
+      --accent-grad: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      --accent-ring: rgba(129, 140, 248, 0.28);
+      --accent-shadow: 0 5px 16px -3px rgba(99, 102, 241, 0.45);
+
+      --win: #5eead4;
+      --win-grad: linear-gradient(135deg, rgba(20, 184, 166, 0.18) 0%, rgba(13, 148, 136, 0.11) 100%);
+      --win-border: rgba(94, 234, 212, 0.38);
+      --win-card-border: #2dd4bf;
+      --win-badge: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      --win-shadow: 0 10px 24px -8px rgba(20, 184, 166, 0.28);
+
+      --tie-grad: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(217, 119, 6, 0.1) 100%);
+      --tie-border: rgba(251, 191, 36, 0.35);
+      --tie-text: #fcd34d;
+
+      --keypad-bg: rgba(18, 24, 38, 0.92);
+      --key-bg: linear-gradient(180deg, #28344e 0%, #1f283d 100%);
+      --key-fn-bg: linear-gradient(180deg, #1c2437 0%, #161d2d 100%);
+      --key-active-bg: #354568;
+      --key-border: rgba(255, 255, 255, 0.11);
+      --key-shadow:
+        0 3px 0 #0b0f19,
+        0 5px 12px rgba(0, 0, 0, 0.4);
+      --card-shadow:
+        0 12px 28px -8px rgba(0, 0, 0, 0.45),
+        0 2px 6px -1px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      overflow: hidden;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 6px 10px 10px;
+      gap: 5px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
+    }
+
+    .app-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .theme-pill:active,
+    .theme-pill.flash {
+      transform: scale(0.92);
+    }
+
+    .theme-pill .dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .theme-pill.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .preset-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .preset-bar select {
+      width: 100%;
+      padding: 4.5px 8px;
+      border-radius: 999px;
+      border: none;
+      background: var(--select-bg);
+      font-weight: 700;
+      font-size: 10.5px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .vs-pill {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--slot-bg);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .my-preset-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .my-preset-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .my-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .my-slot-btn {
+      padding: 3.5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1.5px 0 var(--line);
+      transition: transform 0.07s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .my-slot-btn:active,
+    .my-slot-btn.flash {
+      transform: translateY(1px) scale(0.93);
+    }
+
+    .my-slot-btn.saved {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .my-save-btn {
+      margin-left: auto;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-grad);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--accent-shadow);
+      transition: transform 0.07s ease;
+    }
+
+    .my-save-btn:active,
+    .my-save-btn.flash {
+      transform: scale(0.93);
+    }
+
+    .verdict-box {
+      padding: 7px 11px;
+      border-radius: 15px;
+      background: var(--win-grad);
+      border: 1px solid var(--win-border);
+      color: var(--win);
+      box-shadow: var(--win-shadow);
+      transition: all 0.2s ease;
+    }
+
+    .verdict-box.tie {
+      background: var(--tie-grad);
+      border-color: var(--tie-border);
+      color: var(--tie-text);
+      box-shadow: none;
+    }
+
+    .verdict-main {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .verdict-sub {
+      font-size: 10px;
+      margin-top: 1.5px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 6.5px 7.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--card-shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .item-card.winner {
+      background: var(--surface-solid);
+      border-color: var(--win-card-border);
+      box-shadow: var(--win-shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 2px;
+      gap: 4px;
+    }
+
+    .card-title-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .win-badge {
+      background: var(--win-badge);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .item-card.winner .win-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 3.5px;
+    }
+
+    .field-label {
+      font-size: 9.5px;
+      color: var(--muted);
+      width: 22px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .num-slot {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--slot-bg);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: right;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .exact-slot {
+      flex: none;
+      width: 52px;
+      padding: 4px 3px;
+      font-size: 11px;
+      text-align: center;
+      overflow: visible;
+      text-overflow: clip;
+    }
+
+    .num-slot:active,
+    .num-slot.flash {
+      transform: scale(0.95);
+      background: var(--key-active-bg);
+    }
+
+    .num-slot.active {
+      background: var(--surface-solid);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 0 2.5px var(--accent-ring);
+    }
+
+    .pill-btn {
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 var(--line);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .pill-btn:active,
+    .pill-btn.flash {
+      transform: translateY(1px) scale(0.92);
+      box-shadow: none;
+    }
+
+    .pill-btn.on {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--accent-shadow);
+    }
+
+    .step-btn {
+      width: 21px;
+      height: 23px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 var(--line);
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+
+    .step-btn:active,
+    .step-btn.flash {
+      transform: translateY(1px) scale(0.9);
+      background: var(--key-active-bg);
+      box-shadow: none;
+    }
+
+    .pt-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .cond-select {
+      width: 100%;
+      min-width: 0;
+      padding: 3.5px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--select-bg);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .extra-pt-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .extra-pt-label {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .ok-mode-bar {
+      display: none;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ok-mode-bar.show {
+      display: flex;
+    }
+
+    .ok-pill {
+      flex: 1;
+      padding: 3px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--slot-bg);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.07s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .ok-pill:active,
+    .ok-pill.flash {
+      transform: scale(0.93);
+    }
+
+    .ok-pill.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .card-bottom {
+      margin-top: auto;
+      padding-top: 3.5px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+    }
+
+    .price-summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .unit-price {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .item-card.winner .unit-price {
+      color: var(--win);
+    }
+
+    .sub-net {
+      font-size: 8.5px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .card-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mini-chip {
+      padding: 3px 5.5px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--slot-bg);
+      color: var(--text);
+      font-size: 8.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 1.5px 0 var(--line);
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .mini-chip:active,
+    .mini-chip.flash {
+      transform: translateY(1px) scale(0.92);
+      box-shadow: none;
+    }
+
+    .mini-chip.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: var(--accent-shadow);
+    }
+
+    .custom-disc-wrap {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      margin-left: auto;
+    }
+
+    .custom-disc-wrap.show {
+      display: inline-flex;
+    }
+
+    .chips-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chips-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      box-shadow: 0 2px 0 var(--line), 0 3px 6px rgba(0, 0, 0, 0.05);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .chip:active,
+    .chip.flash {
+      transform: translateY(2px) scale(0.93);
+      box-shadow: none;
+    }
+
+    .chip.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--accent-shadow);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 7px 8px 8px;
+      border-radius: 22px;
+      background: var(--keypad-bg);
+      border: 1px solid var(--line);
+      box-shadow: var(--card-shadow);
+    }
+
+    .key {
+      height: 40px;
+      border: 1px solid var(--key-border);
+      border-radius: 13px;
+      background: var(--key-bg);
+      box-shadow: var(--key-shadow);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.07s ease;
+    }
+
+    .key:active,
+    .key.flash {
+      transform: translateY(2px) scale(0.95);
+      background: var(--key-active-bg);
+      box-shadow: 0 1px 0 var(--key-border);
+    }
+
+    .key.fn {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--key-fn-bg);
+    }
+
+    .key.next {
+      grid-column: span 2;
+      background: var(--accent-grad);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 0 3px 0 rgba(30, 27, 75, 0.45), var(--accent-shadow);
+    }
+
+    .key.next:active,
+    .key.next.flash {
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      filter: brightness(0.95);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <span class="app-title">UNIT COMPARE</span>
+    <div class="theme-switcher" role="group" aria-label="カラーテーマ切替">
+      <button class="theme-pill active" data-theme-btn="indigo" onclick="setTheme('indigo', this)">
+        <span class="dot" style="background:#4f46e5;"></span>インディゴ
+      </button>
+      <button class="theme-pill" data-theme-btn="dark" onclick="setTheme('dark', this)">
+        <span class="dot" style="background:#0f172a;border:1px solid #64748b;"></span>ダーク
+      </button>
+    </div>
+  </div>
+
+  <div class="preset-bar">
+    <select id="presetA" onchange="applyPreset('A', this.value)">
+      <option value="sugi">A: スギ薬局(税込0.5%)</option>
+      <option value="matsukiyo">A: マツキヨ・ココカラ(税抜1%)</option>
+      <option value="kirindo">A: キリン堂(税抜1%)</option>
+      <option value="welcia">A: ウエルシア(税抜1%)</option>
+      <option value="welcia_20">A: ウエル活(20日 1.5倍)</option>
+      <option value="tsuruha">A: ツルハ(税抜0.5%)</option>
+      <option value="aeon">A: イオン(税込0.5%〜)</option>
+      <option value="ok_super">A: オーケー(会員現金3/103)</option>
+      <option value="ok_card">A: オーケー(クレカ決済)</option>
+      <option value="yodobashi">A: ヨドバシ(税込10%〜)</option>
+    </select>
+    <span class="vs-pill">VS</span>
+    <select id="presetB" onchange="applyPreset('B', this.value)">
+      <option value="amazon">B: Amazon(定期/クレカ)</option>
+      <option value="rakuten">B: 楽天市場(SPU任意%)</option>
+      <option value="yodobashi">B: ヨドバシ(税込10%〜)</option>
+      <option value="ok_super">B: オーケー(会員現金3/103)</option>
+      <option value="ok_card">B: オーケー(クレカ決済)</option>
+      <option value="sugi">B: スギ薬局(税込0.5%)</option>
+      <option value="matsukiyo">B: マツキヨ・ココカラ(税抜1%)</option>
+      <option value="kirindo">B: キリン堂(税抜1%)</option>
+      <option value="welcia">B: ウエルシア(税抜1%)</option>
+      <option value="tsuruha">B: ツルハ(税抜0.5%)</option>
+      <option value="aeon">B: イオン(税込0.5%〜)</option>
+    </select>
+  </div>
+
+  <div class="my-preset-row">
+    <span class="my-label">マイ定番(A):</span>
+    <button id="myBtn_1" class="my-slot-btn" onclick="loadMyPreset(1, this)">枠1 (空)</button>
+    <button id="myBtn_2" class="my-slot-btn" onclick="loadMyPreset(2, this)">枠2 (空)</button>
+    <button id="myBtn_3" class="my-slot-btn" onclick="loadMyPreset(3, this)">枠3 (空)</button>
+    <button class="my-save-btn" onclick="saveMyPresetCycle(this)">Aを保存</button>
+  </div>
+
+  <div id="verdictBox" class="verdict-box">
+    <div id="verdictMain" class="verdict-main">計算中...</div>
+    <div id="verdictSub" class="verdict-sub"></div>
+  </div>
+
+  <div class="cards">
+    <div id="cardA" class="item-card">
+      <div class="card-header">
+        <span id="storeTitleA" class="card-title-txt">商品 A・スギ薬局</span>
+        <span class="win-badge">お得</span>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">価格</span>
+        <div id="slot_A_price" class="num-slot active" onclick="selectSlot('A','price', this)">550</div>
+        <button id="taxBtnA" class="pill-btn on" onclick="toggleTax('A', this)">税抜</button>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">容量</span>
+        <div id="slot_A_cap" class="num-slot" onclick="selectSlot('A','cap', this)">1</div>
+        <button id="unitBtnA" class="pill-btn" onclick="cycleUnit(this)">個</button>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">入数</span>
+        <div id="slot_A_pack" class="num-slot" onclick="selectSlot('A','pack', this)">1</div>
+        <button class="step-btn" onclick="stepPack('A', -1, this)">-</button>
+        <button class="step-btn" onclick="stepPack('A', 1, this)">+</button>
+      </div>
+
+      <div id="okBarA" class="ok-mode-bar">
+        <button id="okCashA" class="ok-pill active" onclick="setOkMode('A', 'cash', this)">会員現金(3/103)</button>
+        <button id="okCardA" class="ok-pill" onclick="setOkMode('A', 'card_or_ex', this)">クレカ決済</button>
+      </div>
+
+      <div class="pt-row">
+        <select id="ptA" class="cond-select" onchange="render()">
+          <option value="0|in">基本: なし(0%)</option>
+          <option value="0.005|in" selected>スギ: 0.5%(税込)</option>
+          <option value="0.015|in">スギ3倍: 1.5%(税込)</option>
+          <option value="0.025|in">スギ5倍: 2.5%(税込)</option>
+          <option value="0.01|ex">マツ/キリン: 1%(税抜)</option>
+          <option value="0.03|ex">マツ/キリン3倍: 3%(税抜)</option>
+          <option value="0.05|ex">マツ/キリン5倍: 5%(税抜)</option>
+          <option value="0.005|ex">ツルハ: 0.5%(税抜)</option>
+          <option value="0.025|ex">ツルハ5倍: 2.5%(税抜)</option>
+          <option value="0.005|in">イオン: 0.5%(税込)</option>
+          <option value="0.07|in">OKクレカ: 7%(税込)</option>
+          <option value="0.10|in">OKクレカ: 10%(税込)</option>
+          <option value="0.15|in">OKクレカ: 15%(税込)</option>
+          <option value="0.20|in">OKクレカ: 20%(税込)</option>
+          <option value="0.10|in">ヨドバシ: 10%(税込)</option>
+          <option value="0.333|ex">ウエル活20日(33%OFF)</option>
+        </select>
+        <div class="extra-pt-box" title="提携クレカ・キャンペーン上乗せ還元率">
+          <span class="extra-pt-label">+</span>
+          <div id="slot_A_extraPt" class="num-slot exact-slot" onclick="selectSlot('A','extraPt', this)">0</div>
+          <span class="extra-pt-label">%</span>
+        </div>
+      </div>
+
+      <div class="card-bottom">
+        <div class="price-summary-row">
+          <div id="resUnitA" class="unit-price">---円</div>
+          <span id="subNetA" class="sub-net">実質 ---円</span>
+        </div>
+        <div class="card-chips" id="discChipsA">
+          <button class="mini-chip" data-disc="none" onclick="setDisc('A','none',this)">なし</button>
+          <button class="mini-chip active" data-disc="one_15" onclick="setDisc('A','one_15',this)">1点15%</button>
+          <button class="mini-chip" data-disc="one_20" onclick="setDisc('A','one_20',this)">1点20%</button>
+          <button class="mini-chip" data-disc="all_10" onclick="setDisc('A','all_10',this)">全品10%</button>
+          <button class="mini-chip" data-disc="second_50" onclick="setDisc('A','second_50',this)">2個半額</button>
+          <button class="mini-chip" data-disc="custom" onclick="setDisc('A','custom',this)">他%</button>
+          <div id="customDiscWrapA" class="custom-disc-wrap">
+            <div id="slot_A_customDisc" class="num-slot exact-slot" onclick="selectSlot('A','customDisc', this)">30</div>
+            <span style="font-size:9px;font-weight:800;color:var(--muted);">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cardB" class="item-card">
+      <div class="card-header">
+        <span id="storeTitleB" class="card-title-txt">商品 B・Amazon</span>
+        <span class="win-badge">お得</span>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">価格</span>
+        <div id="slot_B_price" class="num-slot" onclick="selectSlot('B','price', this)">2880</div>
+        <button id="taxBtnB" class="pill-btn" onclick="toggleTax('B', this)">税込</button>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">容量</span>
+        <div id="slot_B_cap" class="num-slot" onclick="selectSlot('B','cap', this)">1</div>
+        <button id="unitBtnB" class="pill-btn" onclick="cycleUnit(this)">個</button>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">入数</span>
+        <div id="slot_B_pack" class="num-slot" onclick="selectSlot('B','pack', this)">6</div>
+        <button class="step-btn" onclick="stepPack('B', -1, this)">-</button>
+        <button class="step-btn" onclick="stepPack('B', 1, this)">+</button>
+      </div>
+
+      <div id="okBarB" class="ok-mode-bar">
+        <button id="okCashB" class="ok-pill active" onclick="setOkMode('B', 'cash', this)">会員現金(3/103)</button>
+        <button id="okCardB" class="ok-pill" onclick="setOkMode('B', 'card_or_ex', this)">クレカ決済</button>
+      </div>
+
+      <div class="pt-row">
+        <select id="ptB" class="cond-select" onchange="render()">
+          <option value="0|in">基本: なし(0%)</option>
+          <option value="0.01|in" selected>Amazon/一般: 1%(税込)</option>
+          <option value="0.02|in">Amazonクレカ: 2%(税込)</option>
+          <option value="0.01|ex">楽天通常: 1%(税抜)</option>
+          <option value="0.05|ex">楽天SPU 5%(税抜)</option>
+          <option value="0.08|ex">楽天SPU 8%(税抜)</option>
+          <option value="0.10|in">ヨドバシ: 10%(税込)</option>
+          <option value="0.11|in">ヨドバシクレカ: 11%(税込)</option>
+          <option value="0.07|in">OKクレカ: 7%(税込)</option>
+          <option value="0.10|in">OKクレカ: 10%(税込)</option>
+          <option value="0.15|in">OKクレカ: 15%(税込)</option>
+          <option value="0.20|in">OKクレカ: 20%(税込)</option>
+          <option value="0.005|in">スギ: 0.5%(税込)</option>
+          <option value="0.015|in">スギ3倍: 1.5%(税込)</option>
+          <option value="0.025|in">スギ5倍: 2.5%(税込)</option>
+          <option value="0.01|ex">マツ/キリン: 1%(税抜)</option>
+          <option value="0.03|ex">マツ/キリン3倍: 3%(税抜)</option>
+          <option value="0.05|ex">マツ/キリン5倍: 5%(税抜)</option>
+          <option value="0.005|ex">ツルハ: 0.5%(税抜)</option>
+          <option value="0.005|in">イオン: 0.5%(税込)</option>
+          <option value="0.333|ex">ウエル活20日(33%OFF)</option>
+        </select>
+        <div class="extra-pt-box" title="提携クレカ・SPU・キャンペーン上乗せ還元率">
+          <span class="extra-pt-label">+</span>
+          <div id="slot_B_extraPt" class="num-slot exact-slot" onclick="selectSlot('B','extraPt', this)">0</div>
+          <span class="extra-pt-label">%</span>
+        </div>
+      </div>
+
+      <div class="card-bottom">
+        <div class="price-summary-row">
+          <div id="resUnitB" class="unit-price">---円</div>
+          <span id="subNetB" class="sub-net">実質 ---円</span>
+        </div>
+        <div class="card-chips" id="discChipsB">
+          <button class="mini-chip active" data-disc="none" onclick="setDisc('B','none',this)">通常</button>
+          <button class="mini-chip" data-disc="one_15" onclick="setDisc('B','one_15',this)">1点15%</button>
+          <button class="mini-chip" data-disc="one_20" onclick="setDisc('B','one_20',this)">1点20%</button>
+          <button class="mini-chip" data-disc="sub_10" onclick="setDisc('B','sub_10',this)">定期10%</button>
+          <button class="mini-chip" data-disc="all_10" onclick="setDisc('B','all_10',this)">全品10%</button>
+          <button class="mini-chip" data-disc="custom" onclick="setDisc('B','custom',this)">他%</button>
+          <div id="customDiscWrapB" class="custom-disc-wrap">
+            <div id="slot_B_customDisc" class="num-slot exact-slot" onclick="selectSlot('B','customDisc', this)">20</div>
+            <span style="font-size:9px;font-weight:800;color:var(--muted);">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips-strip">
+    <button id="packChip_1_6" class="chip active" onclick="setPackBoth(1, 6, this)">入数 1 vs 6</button>
+    <button id="packChip_1_3" class="chip" onclick="setPackBoth(1, 3, this)">入数 1 vs 3</button>
+    <button id="packChip_1_1" class="chip" onclick="setPackBoth(1, 1, this)">単品比較</button>
+    <button id="perUseChip" class="chip" onclick="togglePerUse(this)">1回量換算</button>
+    <div id="perUseInput" class="num-slot exact-slot" style="border-radius:999px;display:none;" onclick="selectSlot('U','use', this)">15</div>
+  </div>
+
+  <div class="keypad">
+    <button class="key" onclick="pressDigit('7', this)">7</button>
+    <button class="key" onclick="pressDigit('8', this)">8</button>
+    <button class="key" onclick="pressDigit('9', this)">9</button>
+    <button class="key fn" onclick="cycleUnit(this)">単位切替</button>
+
+    <button class="key" onclick="pressDigit('4', this)">4</button>
+    <button class="key" onclick="pressDigit('5', this)">5</button>
+    <button class="key" onclick="pressDigit('6', this)">6</button>
+    <button class="key fn" onclick="backspace(this)">⌫</button>
+
+    <button class="key" onclick="pressDigit('1', this)">1</button>
+    <button class="key" onclick="pressDigit('2', this)">2</button>
+    <button class="key" onclick="pressDigit('3', this)">3</button>
+    <button class="key fn" onclick="clearCurrentSlot(this)">クリア</button>
+
+    <button class="key" onclick="pressDigit('0', this)">0</button>
+    <button class="key" onclick="pressDigit('.', this)">.</button>
+    <button class="key next" onclick="nextSlot(this)">次へ ▶</button>
+  </div>
+</div>
+
+<script>
+  const TAX_RATE = 0.10;
+  const OK_CASH_DISCOUNT_RATE = 3 / 103;
+  const UNITS = ['個', '枚', 'ml', 'L', 'g', 'kg'];
+  const THEME_STORAGE_KEY = 'unit_compare_theme_v6';
+  const MY_PRESET_KEY = 'unit_compare_my_presets_a_v2';
+
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', function (e) {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  function triggerFeedback(el, ms = 8) {
+    if (el) {
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 120);
+    }
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (e) {}
+  }
+
+  function setTheme(themeName, el) {
+    triggerFeedback(el, 8);
+    document.documentElement.setAttribute('data-theme', themeName);
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === themeName);
+    });
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, themeName);
+    } catch (e) {}
+  }
+
+  (function initTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved && ['indigo', 'dark'].includes(saved)) {
+        document.documentElement.setAttribute('data-theme', saved);
+        document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === saved);
+        });
+      }
+    } catch (e) {}
+  })();
+
+  const state = {
+    activeSide: 'A',
+    activeField: 'price',
+    freshInput: true,
+    unit: '個',
+    perUseEnabled: false,
+    perUseAmount: '15',
+    discA: 'one_15',
+    discB: 'none',
+    storeLabelA: '商品 A・スギ薬局',
+    storeLabelB: '商品 B・Amazon',
+    okModeA: 'cash',
+    okModeB: 'cash',
+    A: { price: '550', isTaxEx: true, cap: '1', pack: '1', extraPt: '0', customDisc: '30' },
+    B: { price: '2880', isTaxEx: false, cap: '1', pack: '6', extraPt: '0', customDisc: '20' },
+    mySaveCursor: 1,
+    myPresets: { 1: null, 2: null, 3: null }
+  };
+
+  function snapshotSideA() {
+    return {
+      presetA: document.getElementById('presetA').value,
+      storeLabelA: state.storeLabelA,
+      okModeA: state.okModeA,
+      ptA: document.getElementById('ptA').value,
+      discA: state.discA,
+      isTaxEx: state.A.isTaxEx,
+      extraPt: state.A.extraPt,
+      customDisc: state.A.customDisc
+    };
+  }
+
+  function restoreSideA(snap) {
+    if (!snap) return;
+    document.getElementById('presetA').value = snap.presetA;
+    state.storeLabelA = snap.storeLabelA;
+    state.okModeA = snap.okModeA || 'cash';
+    document.getElementById('ptA').value = snap.ptA;
+    state.discA = snap.discA;
+    state.A.isTaxEx = snap.isTaxEx;
+    state.A.extraPt = snap.extraPt;
+    state.A.customDisc = snap.customDisc;
+    render();
+  }
+
+  function renderMyPresetButtons() {
+    [1, 2, 3].forEach(slot => {
+      const btn = document.getElementById(`myBtn_${slot}`);
+      const item = state.myPresets[slot];
+      if (item) {
+        const shortA = item.storeLabelA.replace('商品 A・', '').slice(0, 6);
+        const extra = parseFloat(item.extraPt) > 0 ? `+${item.extraPt}%` : '';
+        btn.textContent = `枠${slot}: ${shortA}${extra}`;
+        btn.classList.add('saved');
+      } else {
+        btn.textContent = `枠${slot} (空)`;
+        btn.classList.remove('saved');
+      }
+    });
+  }
+
+  function saveMyPresetCycle(el) {
+    triggerFeedback(el, 10);
+    const slot = state.mySaveCursor;
+    state.myPresets[slot] = snapshotSideA();
+    state.mySaveCursor = slot >= 3 ? 1 : slot + 1;
+    try {
+      localStorage.setItem(MY_PRESET_KEY, JSON.stringify(state.myPresets));
+    } catch (e) {}
+    renderMyPresetButtons();
+  }
+
+  function loadMyPreset(slot, el) {
+    triggerFeedback(el, 8);
+    if (!state.myPresets[slot]) return;
+    restoreSideA(state.myPresets[slot]);
+  }
+
+  (function initMyPresets() {
+    try {
+      const raw = localStorage.getItem(MY_PRESET_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state.myPresets = { ...state.myPresets, ...parsed };
+      }
+    } catch (e) {}
+    renderMyPresetButtons();
+  })();
+
+  const slotOrder = [
+    ['A', 'price'],
+    ['A', 'cap'],
+    ['A', 'pack'],
+    ['A', 'extraPt'],
+    ['B', 'price'],
+    ['B', 'cap'],
+    ['B', 'pack'],
+    ['B', 'extraPt']
+  ];
+
+  function selectSlot(side, field, el) {
+    triggerFeedback(el, 6);
+    state.activeSide = side;
+    state.activeField = field;
+    state.freshInput = true;
+    updateSlotHighlights();
+  }
+
+  function nextSlot(el) {
+    triggerFeedback(el, 8);
+    if (state.activeField === 'use' || state.activeField === 'customDisc') {
+      selectSlot('A', 'price', null);
+      return;
+    }
+    const idx = slotOrder.findIndex(
+      ([s, f]) => s === state.activeSide && f === state.activeField
+    );
+    const next = slotOrder[(idx + 1) % slotOrder.length];
+    state.activeSide = next[0];
+    state.activeField = next[1];
+    state.freshInput = true;
+    updateSlotHighlights();
+  }
+
+  function updateSlotHighlights() {
+    document.querySelectorAll('.num-slot').forEach(el => el.classList.remove('active'));
+    if (state.activeField === 'use') {
+      document.getElementById('perUseInput').classList.add('active');
+    } else {
+      const el = document.getElementById(`slot_${state.activeSide}_${state.activeField}`);
+      if (el) el.classList.add('active');
+    }
+  }
+
+  function pressDigit(ch, el) {
+    triggerFeedback(el, 6);
+    if (state.activeField === 'use') {
+      let cur = state.freshInput ? '' : state.perUseAmount;
+      if (ch === '.' && cur.includes('.')) return;
+      if (ch === '.' && cur === '') cur = '0';
+      cur = (cur === '0' && ch !== '.') ? ch : cur + ch;
+      state.perUseAmount = cur || '1';
+      state.freshInput = false;
+      render();
+      return;
+    }
+
+    const obj = state[state.activeSide];
+    let cur = state.freshInput ? '' : obj[state.activeField];
+    if (ch === '.' && cur.includes('.')) return;
+    if (ch === '.' && cur === '') cur = '0';
+    cur = (cur === '0' && ch !== '.') ? ch : cur + ch;
+    if (state.activeField === 'customDisc' && parseFloat(cur) > 99) cur = '99';
+    if (state.activeField === 'extraPt' && parseFloat(cur) > 50) cur = '50';
+    obj[state.activeField] = cur || '0';
+    state.freshInput = false;
+    render();
+  }
+
+  function backspace(el) {
+    triggerFeedback(el, 6);
+    if (state.activeField === 'use') {
+      state.perUseAmount = state.perUseAmount.slice(0, -1) || '1';
+      render();
+      return;
+    }
+    const obj = state[state.activeSide];
+    obj[state.activeField] = obj[state.activeField].slice(0, -1) || '0';
+    render();
+  }
+
+  function clearCurrentSlot(el) {
+    triggerFeedback(el, 8);
+    if (state.activeField === 'use') {
+      state.perUseAmount = '1';
+    } else if (state.activeField === 'customDisc' || state.activeField === 'extraPt') {
+      state[state.activeSide][state.activeField] = '0';
+    } else {
+      const obj = state[state.activeSide];
+      obj[state.activeField] = state.activeField === 'price' ? '0' : '1';
+    }
+    state.freshInput = true;
+    render();
+  }
+
+  function stepPack(side, delta, el) {
+    triggerFeedback(el, 7);
+    const cur = Math.max(1, parseInt(state[side].pack, 10) || 1);
+    state[side].pack = String(Math.max(1, cur + delta));
+    render();
+  }
+
+  function setOkMode(side, mode, el) {
+    triggerFeedback(el, 8);
+    const ptEl = document.getElementById('pt' + side);
+    const presetEl = document.getElementById('preset' + side);
+    if (side === 'A') state.okModeA = mode;
+    else state.okModeB = mode;
+
+    if (mode === 'cash') {
+      presetEl.value = 'ok_super';
+      if (side === 'A') state.storeLabelA = '商品 A・オーケー(現金)';
+      else state.storeLabelB = '商品 B・オーケー(現金)';
+      ptEl.value = '0|in';
+    } else {
+      presetEl.value = 'ok_card';
+      if (side === 'A') state.storeLabelA = '商品 A・オーケー(クレカ)';
+      else state.storeLabelB = '商品 B・オーケー(クレカ)';
+      if (ptEl.value === '0|in') {
+        ptEl.value = '0.07|in';
+      }
+    }
+    render();
+  }
+
+  function setDisc(side, discCode, el) {
+    triggerFeedback(el, 8);
+    if (side === 'A') {
+      state.discA = discCode;
+      if (discCode === 'custom') selectSlot('A', 'customDisc', null);
+    } else {
+      state.discB = discCode;
+      if (discCode === 'custom') selectSlot('B', 'customDisc', null);
+    }
+    render();
+  }
+
+  function updateDiscChipHighlights() {
+    document.querySelectorAll('#discChipsA .mini-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-disc') === state.discA);
+    });
+    document.querySelectorAll('#discChipsB .mini-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-disc') === state.discB);
+    });
+    document.getElementById('customDiscWrapA').classList.toggle('show', state.discA === 'custom');
+    document.getElementById('customDiscWrapB').classList.toggle('show', state.discB === 'custom');
+  }
+
+  function toggleTax(side, el) {
+    triggerFeedback(el, 8);
+    state[side].isTaxEx = !state[side].isTaxEx;
+    render();
+  }
+
+  function cycleUnit(el) {
+    triggerFeedback(el, 8);
+    const idx = UNITS.indexOf(state.unit);
+    state.unit = UNITS[(idx + 1) % UNITS.length];
+    render();
+  }
+
+  function setPackBoth(aPack, bPack, el) {
+    triggerFeedback(el, 8);
+    state.A.pack = String(aPack);
+    state.B.pack = String(bPack);
+    render();
+  }
+
+  function updatePackChipHighlights() {
+    const a = String(state.A.pack);
+    const b = String(state.B.pack);
+    document.getElementById('packChip_1_6').classList.toggle('active', a === '1' && b === '6');
+    document.getElementById('packChip_1_3').classList.toggle('active', a === '1' && b === '3');
+    document.getElementById('packChip_1_1').classList.toggle('active', a === '1' && b === '1');
+  }
+
+  function togglePerUse(el) {
+    triggerFeedback(el, 8);
+    state.perUseEnabled = !state.perUseEnabled;
+    const chip = document.getElementById('perUseChip');
+    const inp = document.getElementById('perUseInput');
+    chip.classList.toggle('active', state.perUseEnabled);
+    chip.textContent = state.perUseEnabled ? '1回量換算 ON' : '1回量換算';
+    inp.style.display = state.perUseEnabled ? 'inline-block' : 'none';
+    if (state.perUseEnabled) {
+      state.activeSide = 'U';
+      state.activeField = 'use';
+      state.freshInput = true;
+      updateSlotHighlights();
+    }
+    render();
+  }
+
+  function applyPreset(side, val) {
+    const prefix = side === 'A' ? '商品 A・' : '商品 B・';
+    const obj = state[side];
+    const ptEl = document.getElementById('pt' + side);
+
+    if (val === 'sugi') {
+      if (side === 'A') state.storeLabelA = prefix + 'スギ薬局'; else state.storeLabelB = prefix + 'スギ薬局';
+      obj.isTaxEx = true;
+      if (side === 'A') state.discA = 'one_15'; else state.discB = 'one_15';
+      obj.extraPt = '0';
+      ptEl.value = '0.005|in';
+    } else if (val === 'matsukiyo') {
+      if (side === 'A') state.storeLabelA = prefix + 'マツキヨ系'; else state.storeLabelB = prefix + 'マツキヨ系';
+      obj.isTaxEx = true;
+      if (side === 'A') state.discA = 'one_15'; else state.discB = 'one_15';
+      obj.extraPt = '1';
+      ptEl.value = '0.01|ex';
+    } else if (val === 'kirindo') {
+      if (side === 'A') state.storeLabelA = prefix + 'キリン堂'; else state.storeLabelB = prefix + 'キリン堂';
+      obj.isTaxEx = true;
+      if (side === 'A') state.discA = 'none'; else state.discB = 'none';
+      obj.extraPt = '0';
+      ptEl.value = '0.01|ex';
+    } else if (val === 'welcia') {
+      if (side === 'A') state.storeLabelA = prefix + 'ウエルシア'; else state.storeLabelB = prefix + 'ウエルシア';
+      obj.isTaxEx = true;
+      if (side === 'A') state.discA = 'none'; else state.discB = 'none';
+      obj.extraPt = '1';
+      ptEl.value = '0.01|ex';
+    } else if (val === 'welcia_20') {
+      if (side === 'A') state.storeLabelA = prefix + 'ウエル活20日'; else state.storeLabelB = prefix + 'ウエル活20日';
+      obj.isTaxEx = true;
+      if (side === 'A') state.discA = 'none'; else state.discB = 'none';
+      obj.extraPt = '0';
+      ptEl.value = '0.333|ex';
+    } else if (val === 'tsuruha') {
+      if (side === 'A') state.storeLabelA = prefix + 'ツルハ'; else state.storeLabelB = prefix + 'ツルハ';
+      obj.isTaxEx = true;
+      if (side === 'A') state.discA = 'none'; else state.discB = 'none';
+      obj.extraPt = '0.5';
+      ptEl.value = '0.005|ex';
+    } else if (val === 'aeon') {
+      if (side === 'A') state.storeLabelA = prefix + 'イオン'; else state.storeLabelB = prefix + 'イオン';
+      obj.isTaxEx = true;
+      if (side === 'A') state.discA = 'none'; else state.discB = 'none';
+      obj.extraPt = '0.5';
+      ptEl.value = '0.005|in';
+    } else if (val === 'ok_super') {
+      if (side === 'A') {
+        state.storeLabelA = prefix + 'オーケー(現金)';
+        state.okModeA = 'cash';
+        state.discA = 'none';
+      } else {
+        state.storeLabelB = prefix + 'オーケー(現金)';
+        state.okModeB = 'cash';
+        state.discB = 'none';
+      }
+      obj.isTaxEx = true;
+      obj.extraPt = '0';
+      ptEl.value = '0|in';
+    } else if (val === 'ok_card') {
+      if (side === 'A') {
+        state.storeLabelA = prefix + 'オーケー(クレカ)';
+        state.okModeA = 'card_or_ex';
+        state.discA = 'none';
+      } else {
+        state.storeLabelB = prefix + 'オーケー(クレカ)';
+        state.okModeB = 'card_or_ex';
+        state.discB = 'none';
+      }
+      obj.isTaxEx = true;
+      obj.extraPt = '0';
+      ptEl.value = '0.07|in';
+    } else if (val === 'yodobashi') {
+      if (side === 'A') state.storeLabelA = prefix + 'ヨドバシ'; else state.storeLabelB = prefix + 'ヨドバシ';
+      obj.isTaxEx = false;
+      if (side === 'A') state.discA = 'none'; else state.discB = 'none';
+      obj.extraPt = '0';
+      ptEl.value = '0.10|in';
+    } else if (val === 'amazon') {
+      state.storeLabelB = prefix + 'Amazon';
+      obj.isTaxEx = false;
+      state.discB = 'none';
+      obj.extraPt = '0';
+      ptEl.value = '0.01|in';
+    } else if (val === 'rakuten') {
+      state.storeLabelB = prefix + '楽天市場';
+      obj.isTaxEx = false;
+      state.discB = 'none';
+      obj.extraPt = '5';
+      ptEl.value = '0.01|ex';
+    }
+    render();
+  }
+
+  function getBaseUnitMultiplier(unit) {
+    if (unit === 'L' || unit === 'kg') return 1000;
+    return 1;
+  }
+
+  function getDisplayScale(unit) {
+    if (state.perUseEnabled) {
+      const u = Math.max(0.1, parseFloat(state.perUseAmount) || 1);
+      return { factor: u, label: '1回あたり' };
+    }
+    if (unit === 'ml' || unit === 'L') return { factor: 100, label: '100mlあたり' };
+    if (unit === 'g' || unit === 'kg') return { factor: 100, label: '100gあたり' };
+    return { factor: 1, label: `1${unit}あたり` };
+  }
+
+  function calcDetailForQty(side, k) {
+    const obj = state[side];
+    const rawPrice = Math.max(0, parseFloat(obj.price) || 0);
+    const unitTaxPrice = obj.isTaxEx ? Math.floor(rawPrice * (1 + TAX_RATE)) : rawPrice;
+    const discVal = side === 'A' ? state.discA : state.discB;
+    const presetVal = document.getElementById('preset' + side).value;
+    const okMode = side === 'A' ? state.okModeA : state.okModeB;
+    const [basePtStr, ptBaseMode] = document.getElementById('pt' + side).value.split('|');
+    const basePtRate = parseFloat(basePtStr) || 0;
+    const extraPtRate = Math.max(0, parseFloat(obj.extraPt) || 0) / 100;
+    const totalPtRate = basePtRate + extraPtRate;
+
+    let pay = 0;
+    if (discVal === 'none') {
+      pay = unitTaxPrice * k;
+    } else if (discVal === 'one_15') {
+      pay = Math.floor(unitTaxPrice * 0.85) + unitTaxPrice * Math.max(0, k - 1);
+    } else if (discVal === 'one_20') {
+      pay = Math.floor(unitTaxPrice * 0.80) + unitTaxPrice * Math.max(0, k - 1);
+    } else if (discVal === 'all_10') {
+      pay = Math.floor(unitTaxPrice * 0.90) * k;
+    } else if (discVal === 'second_50') {
+      const halfCount = Math.floor(k / 2);
+      pay = unitTaxPrice * (k - halfCount) + Math.floor(unitTaxPrice * 0.50) * halfCount;
+    } else if (discVal === 'custom') {
+      const rate = Math.min(99, Math.max(0, parseFloat(obj.customDisc) || 0)) / 100;
+      pay = Math.floor(unitTaxPrice * (1 - rate)) * k;
+    } else if (discVal === 'sub_10') {
+      pay = Math.floor(unitTaxPrice * 0.90) * k;
+    }
+
+    if ((presetVal === 'ok_super' || presetVal === 'ok_card') && okMode === 'cash') {
+      pay = Math.round(pay * (1 - OK_CASH_DISCOUNT_RATE));
+    }
+
+    const ptBase = ptBaseMode === 'ex' ? Math.floor(pay / (1 + TAX_RATE)) : pay;
+    const pts = Math.floor(ptBase * totalPtRate);
+    return {
+      pay,
+      pts,
+      net: Math.max(0, pay - pts)
+    };
+  }
+
+  function render() {
+    document.getElementById('storeTitleA').textContent = state.storeLabelA;
+    document.getElementById('storeTitleB').textContent = state.storeLabelB;
+    document.getElementById('slot_A_customDisc').textContent = state.A.customDisc || '0';
+    document.getElementById('slot_B_customDisc').textContent = state.B.customDisc || '0';
+
+    ['A', 'B'].forEach(s => {
+      document.getElementById(`slot_${s}_price`).textContent = Number(state[s].price || 0).toLocaleString();
+      document.getElementById(`slot_${s}_cap`).textContent = state[s].cap || '1';
+      document.getElementById(`slot_${s}_pack`).textContent = state[s].pack || '1';
+      document.getElementById(`slot_${s}_extraPt`).textContent = state[s].extraPt || '0';
+
+      const taxBtn = document.getElementById('taxBtn' + s);
+      taxBtn.textContent = state[s].isTaxEx ? '税抜' : '税込';
+      taxBtn.classList.toggle('on', state[s].isTaxEx);
+
+      document.getElementById('unitBtn' + s).textContent = state.unit;
+
+      const pVal = document.getElementById('preset' + s).value;
+      const isOk = (pVal === 'ok_super' || pVal === 'ok_card');
+      const okBar = document.getElementById('okBar' + s);
+      okBar.classList.toggle('show', isOk);
+      const mode = s === 'A' ? state.okModeA : state.okModeB;
+      document.getElementById('okCash' + s).classList.toggle('active', mode === 'cash');
+      document.getElementById('okCard' + s).classList.toggle('active', mode === 'card_or_ex');
+    });
+    document.getElementById('perUseInput').textContent = state.perUseAmount;
+
+    const capA = Math.max(0.01, parseFloat(state.A.cap) || 1);
+    const packA = Math.max(1, parseInt(state.A.pack, 10) || 1);
+    const capB = Math.max(0.01, parseFloat(state.B.cap) || 1);
+    const packB = Math.max(1, parseInt(state.B.pack, 10) || 1);
+
+    const mult = getBaseUnitMultiplier(state.unit);
+    const baseQtyA = capA * packA * mult;
+    const baseQtyB = capB * packB * mult;
+
+    const detA = calcDetailForQty('A', packA);
+    const detB = calcDetailForQty('B', packB);
+
+    const disp = getDisplayScale(state.unit);
+    const unitCostA = (detA.net / baseQtyA) * disp.factor;
+    const unitCostB = (detB.net / baseQtyB) * disp.factor;
+
+    const shortUnit = disp.label.replace('あたり', '');
+    document.getElementById('resUnitA').textContent = `${unitCostA.toFixed(1)}円 / ${shortUnit}`;
+    document.getElementById('subNetA').textContent = `実質 ${detA.net.toLocaleString()}円`;
+
+    document.getElementById('resUnitB').textContent = `${unitCostB.toFixed(1)}円 / ${shortUnit}`;
+    document.getElementById('subNetB').textContent = `実質 ${detB.net.toLocaleString()}円`;
+
+    const cardA = document.getElementById('cardA');
+    const cardB = document.getElementById('cardB');
+    cardA.classList.toggle('winner', unitCostA < unitCostB - 0.05);
+    cardB.classList.toggle('winner', unitCostB < unitCostA - 0.05);
+
+    const verdictBox = document.getElementById('verdictBox');
+    const verdictMain = document.getElementById('verdictMain');
+    const verdictSub = document.getElementById('verdictSub');
+
+    const diffUnit = Math.abs(unitCostA - unitCostB);
+    const bSingleUnitCost = ((calcDetailForQty('B', 1).net / (capB * mult)) * disp.factor);
+
+    let crossoverK = null;
+    for (let k = 1; k <= 6; k++) {
+      const kUnit = ((calcDetailForQty('A', k).net / (capA * k * mult)) * disp.factor);
+      if (kUnit > unitCostB + 0.05) {
+        crossoverK = k;
+        break;
+      }
+    }
+
+    const nameA = state.storeLabelA.replace('商品 A・', '');
+    const nameB = state.storeLabelB.replace('商品 B・', '');
+
+    if (diffUnit < 0.2) {
+      verdictBox.className = 'verdict-box tie';
+      verdictMain.textContent = `実質単価はほぼ同じ（差 ${diffUnit.toFixed(1)}円）`;
+      verdictSub.textContent = '持ち運びやすさや保管スペースで選んでOKです';
+    } else if (unitCostA < unitCostB) {
+      verdictBox.className = 'verdict-box';
+      verdictMain.textContent = `${nameA}が ${disp.label} ${diffUnit.toFixed(1)}円 お得！`;
+      if (crossoverK && crossoverK > 1) {
+        verdictSub.textContent = `※Aを${crossoverK}個以上買うと${nameB}が逆転して割安になります`;
+      } else {
+        verdictSub.textContent = `現在の条件・還元率込みで${nameA}の方が実質コストが下がります`;
+      }
+    } else {
+      verdictBox.className = 'verdict-box';
+      verdictMain.textContent = `${nameB}が ${disp.label} ${diffUnit.toFixed(1)}円 お得！`;
+      if (crossoverK === 2 && bSingleUnitCost > ((calcDetailForQty('A', 1).net / (capA * mult)) * disp.factor)) {
+        verdictSub.textContent = `※1個だけならAの方が安く、2個以上買うならBが有利です`;
+      } else {
+        verdictSub.textContent = `まとめ買い・定期・還元込みで${nameB}の方が有利です`;
+      }
+    }
+
+    updateSlotHighlights();
+    updatePackChipHighlights();
+    updateDiscChipHighlights();
+  }
+
+  render();
+</script>
+</body>
+</html>
